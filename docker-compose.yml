@@ -1,0 +1,32 @@
+services:
+  lms:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production}
+      DB_PROVIDER: ${DB_PROVIDER:-mongodb}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/unicloud_lms}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+    volumes:
+      - lms_uploads:/app/server/uploads
+      - lms_data:/app/server/data
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  lms_uploads:
+  lms_data:
+  mongo_data:
