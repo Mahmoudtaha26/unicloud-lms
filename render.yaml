@@ -10,7 +10,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: REQUIRE_CLOUD
-        value: "true"
+        value: "false"
       - key: JWT_SECRET
         generateValue: true
       - key: DB_PROVIDER
@@ -18,7 +18,7 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: STORAGE_PROVIDER
-        value: s3
+        value: local
       - key: AWS_REGION
         value: us-east-1
       - key: AWS_S3_ENDPOINT
