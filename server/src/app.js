@@ -11,6 +11,7 @@ import dashboardRoutes from './routes/dashboard.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(
     cors({
@@ -37,14 +38,16 @@ export function createApp() {
   app.use('/api/assignments', assignmentRoutes);
   app.use('/api/dashboard', dashboardRoutes);
 
-  // Serve built React SPA when client/dist exists (for single-container cloud deployment)
-  const clientDist = path.join(config.rootDir, 'client', 'dist');
-  if (fs.existsSync(clientDist)) {
-    app.use(express.static(clientDist));
-    app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api/')) return next();
-      res.sendFile(path.join(clientDist, 'index.html'));
-    });
+  // Serve built React SPA when client/dist exists (for single-container cloud deployment; Vercel serves static files via CDN)
+  if (!config.isVercel) {
+    const clientDist = path.join(config.rootDir, 'client', 'dist');
+    if (fs.existsSync(clientDist)) {
+      app.use(express.static(clientDist));
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api/')) return next();
+        res.sendFile(path.join(clientDist, 'index.html'));
+      });
+    }
   }
 
   // Centralized error handler

@@ -3,12 +3,26 @@
   "version": "1.0.0",
   "description": "Cloud-Based University Learning Management System (React + Node.js/Express with Local, AWS S3, MongoDB Atlas, and Firebase adapters)",
   "private": true,
+  "type": "module",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "dev": "node scripts/dev.js",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server start"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.758.0",
+    "@aws-sdk/s3-request-presigner": "^3.758.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.1",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^11.1.0"
   }
 }

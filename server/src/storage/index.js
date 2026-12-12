@@ -14,20 +14,22 @@ export async function initStorage() {
     );
   }
 
+  let instance;
   switch (config.storageProvider) {
     case 's3':
-      storageInstance = new S3StorageAdapter();
+      instance = new S3StorageAdapter();
       break;
     case 'firebase':
-      storageInstance = new FirebaseStorageAdapter();
+      instance = new FirebaseStorageAdapter();
       break;
     case 'local':
     default:
-      storageInstance = new LocalStorageAdapter();
+      instance = new LocalStorageAdapter();
       break;
   }
 
-  await storageInstance.init();
+  await instance.init();
+  storageInstance = instance;
   return storageInstance;
 }
 

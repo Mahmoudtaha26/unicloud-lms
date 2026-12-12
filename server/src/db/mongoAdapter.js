@@ -122,7 +122,10 @@ export class MongoDbAdapter {
     if (!config.mongodbUri) {
       throw new Error('MONGODB_URI is required when DB_PROVIDER=mongodb');
     }
-    await mongoose.connect(config.mongodbUri);
+    if (mongoose.connection.readyState === 1) return;
+    await mongoose.connect(config.mongodbUri, {
+      serverSelectionTimeoutMS: 10000,
+    });
   }
 
   async findUserByEmail(email) {

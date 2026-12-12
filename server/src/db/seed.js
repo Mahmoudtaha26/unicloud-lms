@@ -52,6 +52,20 @@ export async function seedDemoData() {
   const existingUsers = await db.countUsers();
   if (existingUsers > 0) return;
 
+  try {
+    await runSeed(db, storage);
+  } catch (err) {
+    // Ignore duplicate-key race when multiple serverless instances cold-start simultaneously
+    if (err?.code === 11000) {
+      console.log('[Seed] Concurrent seed detected; skipping.');
+      return;
+    }
+    throw err;
+  }
+}
+
+async function runSeed(db, storage) {
+
   const instructorHash = await bcrypt.hash('instructor123', 10);
   const studentHash = await bcrypt.hash('student123', 10);
 

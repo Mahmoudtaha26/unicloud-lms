@@ -53,7 +53,25 @@ Use the Firebase variables shown above (`DB_PROVIDER=firebase`).
 
 ## 3. Host the Application in the Cloud
 
-### Path A: Render (Easiest for Live Presentations — Single Service)
+### Path A: Full-Stack Vercel (Recommended — Single Project, Frontend + Express API)
+This repo includes root `vercel.json` and `api/index.js` so Vercel builds the React Vite frontend (`client/dist`) and deploys the Express API as a Node.js Serverless Function (`/api/*`) in one project:
+1. Push this repo to GitHub.
+2. In [Vercel](https://vercel.com), click **Add New → Project** and import your GitHub repo.
+3. Keep **Root Directory** at the repository root (`.`) — Vercel automatically reads `vercel.json`.
+4. Add your **Environment Variables** in Vercel Project Settings:
+   - Required for persistent cloud DB (MongoDB Atlas):
+     ```env
+     NODE_ENV=production
+     JWT_SECRET=<your-long-random-secret>
+     DB_PROVIDER=mongodb
+     MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/unicloud_lms?retryWrites=true&w=majority
+     STORAGE_PROVIDER=local
+     ```
+   - To persist uploaded PDFs/assignments across cold starts, switch `STORAGE_PROVIDER=s3` (AWS S3, Supabase Storage S3, or Cloudflare R2) or `STORAGE_PROVIDER=firebase` and add the matching storage keys from Section 1.
+   - *(Note: Vercel Serverless Functions have a 4.5 MB request body limit for direct file uploads; use external video links for large lecture videos.)*
+5. Click **Deploy** — both the React app and `/api/*` will be live on your `https://<project>.vercel.app` URL!
+
+### Path B: Render (Single Container Web Service)
 This repo includes `render.yaml` which builds the React frontend and serves both Frontend + Express API from one Render Web Service:
 1. Push this repo to GitHub.
 2. In [Render](https://render.com), click **New → Blueprint** and select your repo (or **New → Web Service**).
@@ -68,7 +86,7 @@ This repo includes `render.yaml` which builds the React frontend and serves both
 5. Add your environment variables (`JWT_SECRET`, `DB_PROVIDER`, `MONGODB_URI`, `STORAGE_PROVIDER`, AWS S3 / Firebase keys).
 6. Render gives you a live `https://unicloud-lms.onrender.com` URL accessible on any phone or laptop!
 
-### Path B: Vercel (Frontend) + Render / Azure App Service (Backend)
+### Path C: Split Hosting — Vercel (Frontend) + Render / Azure App Service (Backend)
 1. Deploy `server/` to Render or Azure App Service with `CORS_ORIGIN=https://your-app.vercel.app`.
 2. In [Vercel](https://vercel.com), import the repo with **Root Directory** set to `client`.
 3. Add environment variable:
@@ -77,7 +95,7 @@ This repo includes `render.yaml` which builds the React frontend and serves both
    ```
 4. Deploy — `client/vercel.json` handles React Router SPA rewrites automatically.
 
-### Path C: AWS EC2 / Google Cloud Run / Azure Container Apps (Docker)
+### Path D: AWS EC2 / Google Cloud Run / Azure Container Apps (Docker)
 This repo includes a multi-stage `Dockerfile` and `docker-compose.yml`:
 ```bash
 # On an AWS EC2 Ubuntu instance with Docker installed:

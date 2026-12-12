@@ -14,20 +14,22 @@ export async function initDb() {
     );
   }
 
+  let instance;
   switch (config.dbProvider) {
     case 'mongodb':
-      dbInstance = new MongoDbAdapter();
+      instance = new MongoDbAdapter();
       break;
     case 'firebase':
-      dbInstance = new FirebaseDbAdapter();
+      instance = new FirebaseDbAdapter();
       break;
     case 'local':
     default:
-      dbInstance = new LocalDbAdapter();
+      instance = new LocalDbAdapter();
       break;
   }
 
-  await dbInstance.init();
+  await instance.init();
+  dbInstance = instance;
   return dbInstance;
 }
 
